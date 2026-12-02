@@ -1,0 +1,6 @@
+# list of packages you want to install in your virtual environment AND YOUR PROJECT DEPENDS
+
+fastapi
+uvicorn
+psycopg[binary]  #connects to PostgreSQL database
+python-dotenv  # it loads environment variables from .env file
