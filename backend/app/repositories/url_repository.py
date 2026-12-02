@@ -12,4 +12,4 @@ def insert_url(original_url: str, short_code: str) :
     with get_connection() as connection:
         with connection.cursor() as cursor:
             cursor.execute(query, (original_url, short_code))
-            return cursor.fetchone()
+            return cursor.fetchone()   #retrieves the row
