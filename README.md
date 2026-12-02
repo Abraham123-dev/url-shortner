@@ -2,6 +2,16 @@
 
 A small learning project for turning long web addresses into shorter links.
 
+## Technology stack
+
+- **Python** for the application code.
+- **FastAPI** for the web API, with **Uvicorn** to run it locally.
+- **Pydantic** to validate submitted URLs.
+- **Psycopg 3** with parameterized SQL to communicate with PostgreSQL.
+- **Neon PostgreSQL** to store URL mappings.
+- **python-dotenv** to load the local database connection setting.
+- **Frontend:** not implemented yet; `frontend/src/` is a placeholder.
+
 ## What works today
 
 - The API accepts a web address at `POST /urls`.
