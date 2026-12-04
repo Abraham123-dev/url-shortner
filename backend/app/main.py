@@ -14,7 +14,7 @@ frontend_origin = os.getenv("FRONTEND_ORIGIN")
 if frontend_origin:
     allowed_origins.append(frontend_origin.rstrip("/"))
 
-app = FastAPI()
+app = FastAPI(telemetry={"tracing": False, "metrics": False, "logs": False})
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allowed_origins,
