@@ -31,6 +31,20 @@ def test_local_frontend_origin_can_make_api_request():
     assert response.headers["access-control-allow-origin"] == "http://localhost:3000"
 
 
+def test_unlisted_origin_is_not_allowed():
+    response = client.options(
+        "/urls",
+        headers={
+            "Origin": "https://untrusted.example",
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type",
+        },
+    )
+
+    assert response.status_code == 400
+    assert "access-control-allow-origin" not in response.headers
+
+
 def test_create_url_returns_saved_url_and_short_link(monkeypatch):
     url_id = uuid4()
     created_at = datetime(2026, 1, 1, tzinfo=timezone.utc)

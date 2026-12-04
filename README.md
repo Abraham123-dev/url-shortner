@@ -133,7 +133,9 @@ Open <http://localhost:3000>. The frontend uses
 `http://127.0.0.1:8000` as its default API address. To change it, set
 `NEXT_PUBLIC_API_BASE_URL` in `frontend/.env.local`. This is a public API
 address, not a place for secrets. The backend currently allows local frontend
-origins on ports `3000`; update the CORS allowlist before deploying elsewhere.
+origins on ports `3000`. For deployment, set `FRONTEND_ORIGIN` on the backend
+to the exact frontend origin, such as `https://your-site.vercel.app`. Do not
+include a path or trailing slash.
 
 ## Run the tests
 
