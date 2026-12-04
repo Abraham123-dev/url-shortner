@@ -156,30 +156,63 @@ They check URL validation, short-code generation and collision retries, API
 responses, and the create-then-redirect flow. A separate test against a real
 PostgreSQL test database has not been added yet.
 
-## Where the design can grow
+## Current limits and risks
 
-The simple design is enough for the current learning project. If the project
-gets more users, it could grow gradually:
+- **No rate limit on link creation:** anyone who can reach `POST /urls` can create
+  links repeatedly. That can be abused and increase database usage.
+- **No link moderation:** a valid HTTP or HTTPS address is not necessarily a
+  safe destination. The app does not currently review, report, or disable
+  harmful links.
+- **Database availability affects the API:** creating a link and redirecting
+  both need PostgreSQL, so either operation can fail when the database is
+  unreachable.
+- **A database connection is opened for each operation:** this is simple for
+  the MVP, but creating many connections can add delay and run into database
+  connection limits as request volume grows.
+- **Redirects always query PostgreSQL:** popular links do not have a cache.
+- **Database tests are not included yet:** current unit and API tests use fake
+  database results. They verify application behavior, but not the real SQL
+  against PostgreSQL.
+- **Short codes are random and not user-managed:** the service retries
+  collisions up to five times, then reports an error.
+- **No accounts, link editing, expiration, or click analytics:** these are
+  outside the current MVP.
 
-```text
-Users
-  |
-  v
-Traffic distributor
-  |
-  +---- FastAPI app
-  +---- FastAPI app
-  |
-  v
-Neon PostgreSQL
-```
+## Recommended next improvements
 
-Possible later improvements:
+### Before promoting the public service
 
-- Add basic limits to prevent URL-creation abuse.
-- Run more copies of the API if one server is no longer enough.
-- Consider database connection pooling if many requests arrive at once.
-- Add a cache for popular links only if measurements show the database needs help.
-- Add background processing if click statistics are needed.
+1. **Add rate limiting to `POST /urls`.** Start with a modest per-client limit
+   and return HTTP `429 Too Many Requests` when it is exceeded. The exact limit
+   should be adjusted based on normal use. Since the service has no accounts,
+   an IP-based limit is a practical first guard, but it can affect people
+   sharing an address and does not stop determined users who change networks.
+   When running multiple API instances, use a shared rate-limit store or a
+   hosting-layer limit; an in-memory counter on one instance is not shared
+   with the others and resets when that instance restarts.
+2. **Add a way to report and disable abusive destinations.** URL format
+   validation alone cannot determine whether a destination is trustworthy.
+3. **Add a real PostgreSQL integration test** using a separate test database
+   or Neon branch, never the production database.
 
-These are future options, not parts of the current application.
+### As usage grows
+
+1. **Watch database and API latency and errors** before adding infrastructure.
+2. **Use connection pooling** if connection setup or database connection limits
+   become a problem. Neon provides pooled connection strings for web
+   applications.
+3. **Run multiple API instances** only when one instance cannot handle the
+   measured request volume. They can share PostgreSQL, but any rate limits
+   must also be shared.
+4. **Consider caching popular redirects** only if database reads become a
+   measured bottleneck. A cache needs a plan for links that are changed or
+   disabled.
+5. **Add background processing** if click analytics are introduced and
+   recording them starts slowing redirects.
+
+Rate limiting is the next recommended protection before wider public use;
+pooling, caching, and multiple API instances are later options, not necessary
+for the current MVP. OWASP identifies unrestricted resource consumption as an
+API risk and recommends limits suited to the operation. See
+[OWASP API4:2023](https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/)
+and [Neon connection pooling](https://neon.com/docs/connect/connection-pooling).
