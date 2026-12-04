@@ -111,8 +111,16 @@ export default function Home() {
                 className={styles.submitButton}
                 type="submit"
                 disabled={isLoading}
+                aria-busy={isLoading}
               >
-                {isLoading ? "Creating..." : "Shorten link"}
+                {isLoading ? (
+                  <span className={styles.loadingState} aria-live="polite">
+                    <span className={styles.spinner} aria-hidden="true" />
+                    <span>Creating...</span>
+                  </span>
+                ) : (
+                  "Shorten link"
+                )}
               </button>
             </div>
           </form>
