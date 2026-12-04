@@ -85,6 +85,22 @@ def test_create_url_rejects_invalid_input_without_calling_service(monkeypatch):
     assert response.status_code == 422
 
 
+def test_create_url_rejects_http_outside_development(monkeypatch):
+    monkeypatch.setenv("APP_ENV", "production")
+
+    def unexpected_service_call(original_url):
+        raise AssertionError("Service should not run for HTTP input")
+
+    monkeypatch.setattr(url_routes, "create_short_url", unexpected_service_call)
+
+    response = client.post(
+        "/urls",
+        json={"original_url": "http://example.com/page"},
+    )
+
+    assert response.status_code == 422
+
+
 def test_redirect_returns_302_to_saved_destination(monkeypatch):
     monkeypatch.setattr(
         url_routes,
@@ -105,6 +121,24 @@ def test_redirect_returns_404_for_unknown_code(monkeypatch):
 
     assert response.status_code == 404
     assert response.json() == {"detail": "Short URL not found"}
+
+
+def test_redirect_blocks_previously_saved_http_url_outside_development(
+    monkeypatch,
+):
+    monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.setattr(
+        url_routes,
+        "find_original_url",
+        lambda short_code: "http://example.com/old-link",
+    )
+
+    response = client.get("/Ab12Cd34")
+
+    assert response.status_code == 410
+    assert response.json() == {
+        "detail": "This short URL no longer points to an HTTPS destination."
+    }
 
 
 def test_create_then_redirect_flow(monkeypatch):

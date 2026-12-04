@@ -1,8 +1,16 @@
 """API request and response models."""
 
-#defining my pydantic models for req and res API
-#basemodel is a class that provides data validation and serialization for API requests and responses
-from pydantic import BaseModel, HttpUrl
+from pydantic import BaseModel, HttpUrl, field_validator
+
+from app.settings import https_required
+
 
 class URLCreate(BaseModel):
-    original_url: HttpUrl  # validate that the input is a valid URL
+    original_url: HttpUrl
+
+    @field_validator("original_url")
+    @classmethod
+    def require_https_outside_development(cls, value: HttpUrl) -> HttpUrl:
+        if https_required() and value.scheme != "https":
+            raise ValueError("Only HTTPS URLs are allowed outside development.")
+        return value

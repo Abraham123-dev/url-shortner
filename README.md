@@ -137,6 +137,11 @@ origins on ports `3000`. For deployment, set `FRONTEND_ORIGIN` on the backend
 to the exact frontend origin, such as `https://your-site.vercel.app`. Do not
 include a path or trailing slash.
 
+The backend requires HTTPS destinations by default. Set `APP_ENV=development`
+locally only if you need to create or redirect to HTTP destinations during
+development. Set `APP_ENV=production` on Render; the backend also blocks
+redirects to previously stored non-HTTPS destinations.
+
 ## Run the tests
 
 Install the development and test packages:
@@ -160,9 +165,10 @@ PostgreSQL test database has not been added yet.
 
 - **No rate limit on link creation:** anyone who can reach `POST /urls` can create
   links repeatedly. That can be abused and increase database usage.
-- **No link moderation:** a valid HTTP or HTTPS address is not necessarily a
-  safe destination. The app does not currently review, report, or disable
-  harmful links.
+- **No link moderation:** requiring HTTPS only encrypts the connection; it
+  does not prove a site is legitimate or safe. The app does not currently
+  check destinations against a threat-intelligence service or provide a way
+  to report and disable harmful links.
 - **Database availability affects the API:** creating a link and redirecting
   both need PostgreSQL, so either operation can fail when the database is
   unreachable.
@@ -192,6 +198,8 @@ PostgreSQL test database has not been added yet.
    with the others and resets when that instance restarts.
 2. **Add a way to report and disable abusive destinations.** URL format
    validation alone cannot determine whether a destination is trustworthy.
+   A trusted threat-intelligence check can help, but no check can guarantee
+   that every harmful destination will be detected.
 3. **Add a real PostgreSQL integration test** using a separate test database
    or Neon branch, never the production database.
 

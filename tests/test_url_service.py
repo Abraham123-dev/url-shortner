@@ -7,7 +7,7 @@ from app.models.schemas import URLCreate
 from app.services import url_service
 
 
-def test_url_create_accepts_http_url():
+def test_url_create_accepts_https_url():
     request = URLCreate(original_url="https://example.com/page")
 
     assert str(request.original_url) == "https://example.com/page"
@@ -16,6 +16,21 @@ def test_url_create_accepts_http_url():
 def test_url_create_rejects_non_http_scheme():
     with pytest.raises(ValidationError):
         URLCreate(original_url="ftp://example.com/file")
+
+
+def test_url_create_allows_http_in_development(monkeypatch):
+    monkeypatch.setenv("APP_ENV", "development")
+
+    request = URLCreate(original_url="http://example.com/page")
+
+    assert str(request.original_url) == "http://example.com/page"
+
+
+def test_url_create_rejects_http_outside_development(monkeypatch):
+    monkeypatch.delenv("APP_ENV", raising=False)
+
+    with pytest.raises(ValidationError, match="Only HTTPS URLs"):
+        URLCreate(original_url="http://example.com/page")
 
 
 def test_generate_short_code_has_eight_alphanumeric_characters():
