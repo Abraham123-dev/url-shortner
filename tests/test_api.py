@@ -17,6 +17,20 @@ def test_root_returns_welcome_message():
     assert response.json() == {"message": "Welcome to the URL shortener!"}
 
 
+def test_local_frontend_origin_can_make_api_request():
+    response = client.options(
+        "/urls",
+        headers={
+            "Origin": "http://localhost:3000",
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type",
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == "http://localhost:3000"
+
+
 def test_create_url_returns_saved_url_and_short_link(monkeypatch):
     url_id = uuid4()
     created_at = datetime(2026, 1, 1, tzinfo=timezone.utc)

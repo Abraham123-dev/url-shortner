@@ -10,7 +10,8 @@ A small learning project for turning long web addresses into shorter links.
 - **Psycopg 3** with parameterized SQL to communicate with PostgreSQL.
 - **Neon PostgreSQL** to store URL mappings.
 - **python-dotenv** to load the local database connection setting.
-- **Frontend:** not implemented yet; `frontend/src/` is a placeholder.
+- **Next.js and TypeScript** for the web interface.
+- **Geist** for the interface font.
 
 ## What works today
 
@@ -19,16 +20,15 @@ A small learning project for turning long web addresses into shorter links.
 - It returns the saved address and the short link.
 - Visiting a saved short link redirects to its original address.
 - `GET /` shows a welcome message.
-
-The `frontend/src/` folder is a placeholder; a frontend has not been built.
+- The frontend lets you submit a URL, view the short link, and copy it.
 
 ## How the current system works
 
 ```text
-You submit a long address
+You enter a long address in the Next.js page
           |
           v
-FastAPI receives the request
+The page sends it to the FastAPI API
           |
           v
 The app checks the address and makes a short code
@@ -37,7 +37,7 @@ The app checks the address and makes a short code
 The database saves the address and its short code
           |
           v
-The API returns the new short link
+The page shows the new short link
 ```
 
 ### What each part does
@@ -50,6 +50,8 @@ The API returns the new short link
 - `backend/app/database.py` connects the application to PostgreSQL.
 - `backend/schema.sql` describes the URL table.
 - `backend/init_db.py` creates the table in the configured database.
+- `frontend/src/app/page.tsx` contains the URL form and API request.
+- `frontend/src/app/page.module.css` styles the page.
 
 ## Project layout
 
@@ -66,7 +68,14 @@ url-shortner/
 │   ├── init_db.py
 │   └── schema.sql
 ├── frontend/
-│   └── src/                 # Placeholder for a future frontend
+│   ├── src/
+│   │   └── app/
+│   │       ├── page.tsx
+│   │       ├── page.module.css
+│   │       ├── globals.css
+│   │       └── layout.tsx
+│   ├── package.json
+│   └── tsconfig.json
 ├── .env                     # Private settings; do not share or commit
 ├── .gitignore
 ├── pytest.ini
@@ -111,6 +120,20 @@ Open <http://127.0.0.1:8000/docs> to try the API. Choose `POST /urls` and send:
   "original_url": "https://example.com"
 }
 ```
+
+In a second PowerShell terminal, start the frontend:
+
+```powershell
+Set-Location C:\Users\USER\url-shortner\frontend
+npm install
+npm run dev
+```
+
+Open <http://localhost:3000>. The frontend uses
+`http://127.0.0.1:8000` as its default API address. To change it, set
+`NEXT_PUBLIC_API_BASE_URL` in `frontend/.env.local`. This is a public API
+address, not a place for secrets. The backend currently allows local frontend
+origins on ports `3000`; update the CORS allowlist before deploying elsewhere.
 
 ## Run the tests
 
