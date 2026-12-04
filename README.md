@@ -17,9 +17,9 @@ A small learning project for turning long web addresses into shorter links.
 - The API accepts a web address at `POST /urls`.
 - It creates a short code and saves the address in Neon PostgreSQL.
 - It returns the saved address and the short link.
+- Visiting a saved short link redirects to its original address.
 - `GET /` shows a welcome message.
 
-The short link does not redirect yet. Redirecting is the next feature to build.
 The `frontend/src/` folder is a placeholder; a frontend has not been built.
 
 ## How the current system works
@@ -69,7 +69,12 @@ url-shortner/
 │   └── src/                 # Placeholder for a future frontend
 ├── .env                     # Private settings; do not share or commit
 ├── .gitignore
+├── pytest.ini
 ├── requirements.txt
+├── requirements_dev.txt
+├── tests/
+│   ├── test_api.py
+│   └── test_url_service.py
 └── README.md
 ```
 
@@ -107,6 +112,25 @@ Open <http://127.0.0.1:8000/docs> to try the API. Choose `POST /urls` and send:
 }
 ```
 
+## Run the tests
+
+Install the development and test packages:
+
+```powershell
+.\venv\Scripts\python.exe -m pip install -r requirements_dev.txt
+```
+
+Run the test suite from the project root:
+
+```powershell
+.\venv\Scripts\python.exe -m pytest
+```
+
+The unit and API tests use fake database results, so they do not write to Neon.
+They check URL validation, short-code generation and collision retries, API
+responses, and the create-then-redirect flow. A separate test against a real
+PostgreSQL test database has not been added yet.
+
 ## Where the design can grow
 
 The simple design is enough for the current learning project. If the project
@@ -127,8 +151,7 @@ Neon PostgreSQL
 
 Possible later improvements:
 
-- Add the redirect feature so a short link opens its saved destination.
-- Add tests and basic limits to prevent URL-creation abuse.
+- Add basic limits to prevent URL-creation abuse.
 - Run more copies of the API if one server is no longer enough.
 - Consider database connection pooling if many requests arrive at once.
 - Add a cache for popular links only if measurements show the database needs help.
